@@ -3,7 +3,7 @@
    inglés de window.I18N_EN (translate-en.js) y vuelve a poner el original al elegir Español.
    - Inglés por defecto; el idioma se comparte con toda la web en localStorage «clindx-lang».
    - En las claves, {} es un hueco variable y {#} uno solo numérico: «Paso {#} de {#}». En el inglés, {} o {1}, {2}…
-   - Coma decimal: «0,5» pasa a «0.5». Los miles («1.000 ml») necesitan entrada propia, porque en inglés
+   - Coma decimal: «0,5» y «0'5» pasan a «0.5». Los miles («1.000 ml») necesitan entrada propia, porque en inglés
      «1.000» se leería como 1.
    - t("texto") da la traducción para lo que no pasa por la página: avisos, voz, lienzos o copias.
    - translate="no" excluye un bloque. Con ?i18n-debug, window.i18nMissing reúne lo que falta. */
@@ -24,26 +24,35 @@
   });
   // Gana el patrón con más texto fijo.
   patterns.sort(function (a, b) { return b.size - a.size; });
-  function decimals(text) { return text.replace(/(^|[^\d.,])(\d+),(\d+)(?![\d,]|\.\d)/g, "$1$2.$3"); }
+  function decimals(text) { return text.replace(/(\d)['’´](?=\d)/g, "$1.").replace(/(^|[^\d.,])(\d+),(\d+)(?![\d,]|\.\d)/g, "$1$2.$3"); }
   function translate(text, inner) {
     var es = clean(text);
     if (!es) return text;
-    var before = text.match(/^\s*/)[0], after = text.match(/\s*$/)[0], en = cache.get(es);
+    var before = text.match(/^\s*/)[0], after = text.match(/\s*$/)[0], en = cache.get(es), hit;
     if (en === undefined) {
       en = exact.get(es);
       for (var i = 0; en === undefined && i < patterns.length; i++) {
-        var hit = es.match(patterns[i].test);
+        hit = es.match(patterns[i].test);
         if (hit) en = fill(patterns[i].en, hit);
       }
-      if (en === undefined && es.indexOf(" · ") > 0) en = es.split(" · ").map(function (part) { return translate(part, true); }).join(" · ");
+      if (en === undefined && es.indexOf(" · ") > 0) en = es.split(" · ").map(function (part) { return translate(part, inner || "parte"); }).join(" · ");
+      // Líneas de registro, «[12:30:05] texto», y fármaco seguido de su dosis.
+      if (en === undefined && (hit = es.match(/^((?:\[[^\]]*\] )+)(.+)$/))) en = hit[1] + translate(hit[2], inner);
+      if (en === undefined && inner) en = startsWith(es);
       if (en === undefined) {
         en = decimals(es);
-        if (debug && !inner && /\p{L}{2}/u.test(es)) missing.add(es);
+        if (debug && inner !== true && /\p{L}{2}/u.test(es)) missing.add(es);
       }
       if (cache.size > 5000) cache.clear();
       cache.set(es, en);
     }
     return before + en + after;
+  }
+  function startsWith(es) {
+    for (var cut = es.lastIndexOf(" "); cut > 0; cut = es.lastIndexOf(" ", cut - 1)) {
+      var head = exact.get(es.slice(0, cut));
+      if (head !== undefined) return head + " " + decimals(es.slice(cut + 1));
+    }
   }
   function fill(en, hit) {
     var next = 1;
@@ -108,7 +117,7 @@
     }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     apply(read());
   }
-  window.t = shown;
+  window.t = function (text) { return String(text).split("\n").map(shown).join("\n"); };
   window.setSiteLang = function (next) {
     try { localStorage.setItem(KEY, next); } catch (e) {}
     apply(next);

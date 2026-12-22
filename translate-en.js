@@ -617,5 +617,7 @@ window.I18N_EN = {
   "arGLP-1": "GLP-1 RA",
   "arGLP1": "GLP1 RA",
   "Ya con basal": "Already on basal",
-  "Versión 1.8.0 · Edición de noviembre de 2026": "Version 1.8.0 · November 2026 edition"
+  "Versión 1.8.0 · Edición de noviembre de 2026": "Version 1.8.0 · November 2026 edition",
+  "Elastografía": "Elastography",
+  "opcional": "optional"
 };
