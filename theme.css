@@ -40,3 +40,11 @@ body[data-screen=home] #nav .nav-item:active{background:var(--soft)}
 .bottom-bar button{color:var(--muted)}.bottom-bar button:hover{background:var(--soft)}
 .bottom-bar button:first-child{background:#111;color:#fff;border-radius:22px}
 .author-card,.settings-section details{background:#fafafa;border:1px solid var(--line);border-radius:12px}
+
+/* Selector de idioma, igual que en el resto de la web */
+.header-actions{margin-left:auto}
+.lang{position:relative;display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.lang::before{content:"";position:absolute;inset:0 50% 0 0;background:#111;transition:transform .32s cubic-bezier(.3,.8,.25,1)}
+.lang:has([data-set-lang=es][aria-pressed=true])::before{transform:translateX(100%)}
+.lang button{position:relative;flex:1 0 62px;min-height:34px;padding:0 8px;border:0;background:none;color:var(--muted);font:600 12px "ClinSans",system-ui,sans-serif;cursor:pointer;transition:color .25s}
+.lang button[aria-pressed=true]{color:#fff}
