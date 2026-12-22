@@ -1,0 +1,42 @@
+/* Aspecto común de antonioarnal.es (estilo ClinDx-ECG). Se carga la última.
+   Verde, ámbar y rojo se reservan para el tipo de recomendación. */
+@font-face{font-family:"ClinSans";src:url("fonts/inter-tight-latin-wght.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"ClinSerif";src:url("fonts/source-serif-4-latin-opsz.woff2") format("woff2");font-weight:200 900;font-display:swap}
+:root{--red:#111;--blue:#111;--green:#229f60;--ink:#111;--muted:#5f636b;--line:#e7e7e7;--bg:#fff;--soft:#f1f2f4;--urgent:#b3261e}
+body{font-family:"ClinSans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,.module-heading h1,.page-heading h1,.dialog-head h2,.empty h3,.quick-empty h3,.author-card strong{font-family:"ClinSerif",Georgia,serif;font-weight:500;letter-spacing:0}
+a,.ref,footer button,.advanced-link,.more-results>summary,.settings-section a,.control-help a,.control-help summary{color:var(--ink)}
+.eyebrow{color:var(--muted);letter-spacing:0;font-weight:500}
+.brand{letter-spacing:0;font-weight:600}.brand-sub{color:inherit}
+.quiet,.outline,.result-pager button,.quick-caution,.stale,.review-count,.notice{border-radius:10px}
+.quiet,.outline{color:var(--ink);border-color:#d4d4d8}.quiet:hover,.outline:hover{border-color:var(--ink);color:var(--ink);background:var(--soft)}
+.panel,.rec,.empty,.quick-guidance,.quick-empty,.drug-legend,body.quick-view .input-panel,body[data-algorithm=dm2] .input-panel{border-radius:12px;box-shadow:none}
+body.quick-view .input-panel,body[data-algorithm=dm2] .input-panel{background:#fafafa;border-color:var(--line)}
+.step,.form-block h3 span,.empty-icon{background:var(--soft);color:var(--ink)}
+.field label,.field legend{font-weight:500}
+input[type=number],select,.field input[type=number],.field select{background:#fff;color:var(--ink);border-color:#d4d4d8;border-radius:10px}
+input:focus,select:focus{border-color:var(--ink);outline:2px solid #1112}
+:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
+.check{color:var(--ink);border-color:#d4d4d8;border-radius:10px}
+.check:has(input:checked),.drug-checks .check:has(input:checked){background:var(--soft);border-color:var(--ink);color:var(--ink)}
+.drug-checks input{accent-color:var(--ink)}
+.primary{border-radius:22px;font-weight:500}.primary:hover{background:#3f3f46}
+.status{background:var(--soft);color:var(--muted)}
+.rec h3{font-weight:600;letter-spacing:0}.rec p{color:#3f3f46}
+.rec .tag{text-transform:none;letter-spacing:0}
+.rec.urgent,.urgent-text{border-left-color:var(--urgent)}.rec.urgent .tag{color:var(--urgent)}.rec.urgent{background:#fdf3f2}
+.quick-guidance h3{color:var(--ink);font-weight:600}
+.drug-legend{border-top:1px solid var(--line)}.drug-legend dt{color:var(--ink);font-weight:600}
+dialog,.close{color:var(--ink)}dialog{border-radius:14px}dialog::backdrop{background:#1116}.close,.notice{background:var(--soft)}
+#toast{background:#111;border-radius:22px}
+
+/* Portada, barra inferior y ajustes del móvil */
+.brand,.brand .mark{box-shadow:none}.app-logo{box-shadow:none}
+body[data-screen=home] #nav .nav-item{border-color:var(--line);border-radius:12px;color:var(--ink);box-shadow:none;font-weight:500}
+body[data-screen=home] #nav .symbol,body[data-screen=home] #nav .nav-item:nth-child(even) .symbol{background:var(--soft);color:var(--ink);border-radius:12px}
+body[data-screen=home] #nav .nav-item:active{background:var(--soft)}
+@media(hover:hover){body[data-screen=home] #nav .nav-item:hover{border-color:var(--ink);background:#fff}}
+.flow-bar button{color:var(--ink)}
+.bottom-bar button{color:var(--muted)}.bottom-bar button:hover{background:var(--soft)}
+.bottom-bar button:first-child{background:#111;color:#fff;border-radius:22px}
+.author-card,.settings-section details{background:#fafafa;border:1px solid var(--line);border-radius:12px}
