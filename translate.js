@@ -150,5 +150,16 @@
   });
   // Cambio de idioma hecho en otra pestaña o en la página que contiene esta.
   addEventListener("storage", function (e) { if (e.key === KEY && read() !== lang) apply(read()); });
+  // En las presentaciones el selector solo se ve mientras se mueve el ratón o se toca la pantalla.
+  if (window.I18N_URL) {
+    var hide;
+    ["pointermove", "pointerdown"].forEach(function (type) {
+      addEventListener(type, function () {
+        document.documentElement.classList.add("lang-on");
+        clearTimeout(hide);
+        hide = setTimeout(function () { document.documentElement.classList.remove("lang-on"); }, 2500);
+      }, true);
+    });
+  }
   start();
 })();
