@@ -6,7 +6,12 @@
    - Coma decimal: «0,5» y «0'5» pasan a «0.5». Los miles («1.000 ml») necesitan entrada propia, porque en inglés
      «1.000» se leería como 1.
    - t("texto") da la traducción para lo que no pasa por la página: avisos, voz, lienzos o copias.
-   - translate="no" excluye un bloque. Con ?i18n-debug, window.i18nMissing reúne lo que falta. */
+   - translate="no" o el selector window.I18N_SKIP excluyen un bloque; window.I18N_DEFAULT cambia el idioma inicial.
+   - data-en="texto" en un elemento con un solo texto fija su inglés, para palabras sueltas que dependen de la frase.
+   - ?lang=en o ?lang=es en la dirección manda sobre el idioma guardado mientras dure la pestaña. Con window.I18N_URL el idioma vive solo en la
+     dirección: es lo que usan las presentaciones, para que siempre se abran en español. withLang(url) añade el idioma
+     actual a un enlace.
+   - Con ?i18n-debug, window.i18nMissing reúne lo que falta. */
 (function () {
   "use strict";
   var KEY = "clindx-lang", ATTRS = ["aria-label", "placeholder", "title", "alt", "label"];
@@ -24,7 +29,7 @@
   });
   // Gana el patrón con más texto fijo.
   patterns.sort(function (a, b) { return b.size - a.size; });
-  function decimals(text) { return text.replace(/(\d)['’´](?=\d)/g, "$1.").replace(/(^|[^\d.,])(\d+),(\d+)(?![\d,]|\.\d)/g, "$1$2.$3"); }
+  function decimals(text) { return text.replace(/(\d)['’´](?=\d)/g, "$1.").replace(/(^|[^\d.,])(\d+),(\d+)(?![\d,]|\.\d)/g, "$1$2.$3").replace(/(\d)\s%/g, "$1%"); }
   function translate(text, inner) {
     var es = clean(text);
     if (!es) return text;
@@ -51,7 +56,7 @@
   function startsWith(es) {
     for (var cut = es.lastIndexOf(" "); cut > 0; cut = es.lastIndexOf(" ", cut - 1)) {
       var head = exact.get(es.slice(0, cut));
-      if (head !== undefined) return head + " " + decimals(es.slice(cut + 1));
+      if (head !== undefined && /^[^\p{L}]|^\p{Lu}+$/u.test(es.slice(cut + 1))) return head + " " + decimals(es.slice(cut + 1));
     }
   }
   function fill(en, hit) {
@@ -65,7 +70,8 @@
   // Se guarda el original de cada nodo; si la aplicación lo reescribe, el nuevo texto es el original.
   function doText(node) {
     var record = texts.get(node), es = record && record.shown === node.data ? record.es : node.data;
-    var value = shown(es);
+    var only = node.parentElement && node.parentElement.childNodes.length === 1 && node.parentElement.getAttribute("data-en");
+    var value = typeof only === "string" && lang === "en" ? only : shown(es);
     texts.set(node, { es: es, shown: value });
     if (node.data !== value) node.data = value;
   }
@@ -80,7 +86,8 @@
       if (now !== value) node.setAttribute(name, value);
     });
   }
-  function skipped(node) { return node.closest("script, style, noscript, textarea, [translate=no], [contenteditable=true]"); }
+  var SKIP = "script, style, noscript, textarea, [translate=no], [contenteditable=true]" + (window.I18N_SKIP ? ", " + window.I18N_SKIP : "");
+  function skipped(node) { return node.closest(SKIP); }
   function walk(node) {
     if (node.nodeType === 3) { if (node.parentElement && !skipped(node.parentElement)) doText(node); return; }
     if (node.nodeType !== 1 || (skipped(node) && node.localName !== "textarea")) return;
@@ -93,10 +100,23 @@
       b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === lang));
     });
   }
+  function asked() {
+    var hit = location.search.match(/[?&]lang=(en|es)\b/);
+    return hit && hit[1];
+  }
+  function withLang(url, next) {
+    var out = new URL(url, location.href);
+    if (next === null) out.searchParams.delete("lang"); else out.searchParams.set("lang", next || lang);
+    return out.href;
+  }
   function read() {
     var saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) {}
-    return saved === "es" ? "es" : "en";
+    if (window.I18N_URL) return asked() || window.I18N_DEFAULT || "en";
+    try {
+      if (asked()) sessionStorage.setItem(KEY, asked());
+      saved = asked() || sessionStorage.getItem(KEY) || localStorage.getItem(KEY);
+    } catch (e) { saved = asked(); }
+    return saved === "es" || saved === "en" ? saved : window.I18N_DEFAULT || "en";
   }
   function apply(next) {
     lang = window.siteLang = next;
@@ -118,8 +138,10 @@
     apply(read());
   }
   window.t = function (text) { return String(text).split("\n").map(shown).join("\n"); };
+  window.withLang = function (url) { return withLang(url); };
   window.setSiteLang = function (next) {
-    try { localStorage.setItem(KEY, next); } catch (e) {}
+    if (!window.I18N_URL) try { localStorage.setItem(KEY, next); sessionStorage.removeItem(KEY); } catch (e) {}
+    if (asked() || window.I18N_URL) try { history.replaceState(history.state, "", withLang(location.href, window.I18N_URL ? next : null)); } catch (e) {}
     apply(next);
   };
   document.addEventListener("click", function (e) {
